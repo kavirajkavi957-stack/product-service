@@ -1,0 +1,6 @@
+package com.example.product_service;
+
+import java.math.BigDecimal;
+
+public record Product(Long id, String name, BigDecimal price, int stock) {
+}
