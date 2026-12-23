@@ -54,4 +54,14 @@ public class ProductRepository {
         long newId = keyHolder.getKey().longValue();
         return new Product(newId, product.name(), product.price(), product.stock());
     }
+
+    public int update(long id, Product product) {
+        return jdbcTemplate.update(
+                "UPDATE product SET name = ?, price = ?, stock = ? WHERE id = ?",
+                product.name(), product.price(), product.stock(), id);
+    }
+
+    public int deleteById(long id) {
+        return jdbcTemplate.update("DELETE FROM product WHERE id = ?", id);
+    }
 }
