@@ -1,9 +1,14 @@
+
 package com.example.product_service;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,5 +38,20 @@ public class ProductRepository {
                         rowMapper, id)
                 .stream()
                 .findFirst();
+    }
+
+    public Product save(Product product) {
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO product (name, price, stock) VALUES (?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, product.name());
+            ps.setBigDecimal(2, product.price());
+            ps.setInt(3, product.stock());
+            return ps;
+        }, keyHolder);
+        long newId = keyHolder.getKey().longValue();
+        return new Product(newId, product.name(), product.price(), product.stock());
     }
 }
